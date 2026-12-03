@@ -200,6 +200,23 @@ margin-bottom: 0;
   border-radius: 7px;
   box-shadow: 0 1px 5px #0003;
 }
+.goal-card.goal-met {
+  outline: 4px solid #25834a;
+  outline-offset: 2px;
+}
+
+.goal-card.goal-met::after {
+  content: "✓ Met";
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  right: 4px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #25834a;
+  color: white;
+  font: bold 12px Arial, sans-serif;
+}
 
 </style>
 </head>
@@ -789,7 +806,9 @@ const gameOver = elements.get("X")?.dataset.gameOver === "true";
 if (gameOver && id !== "X") return;
 
 const flipped = element.classList.toggle("flipped");
-if (id === "X") {
+updateCharacterGoals();
+  
+  if (id === "X") {
 if (flipped) {element.dataset.gameOver = "true";}
 else {delete element.dataset.gameOver;}}
 }
@@ -810,6 +829,7 @@ flipCard(card, id);
 
 container.append(card);
 elements.set(id, card);
+
 });
 
 const observer = new IntersectionObserver(entries => {
@@ -895,6 +915,7 @@ characterGoals.forEach(character => {
 
     const preview = document.createElement("article");
     preview.className = "card goal-card";
+    preview.dataset.goal = goal;
     preview.setAttribute(
       "aria-label",
       `${event.sides[sideIndex].title}, side ${sideNumber}`
@@ -908,8 +929,6 @@ characterGoals.forEach(character => {
     );
 
     preview.append(inner);
-
-    // Display the side this character wants.
     if (sideIndex === 1) {
       preview.classList.add("flipped");
     }
@@ -920,6 +939,20 @@ characterGoals.forEach(character => {
   section.append(cards);
   characterGoalsContainer.append(section);
 });
+function updateCharacterGoals() {
+  document.querySelectorAll(".goal-card[data-goal]").forEach(preview => {
+    const goal = preview.dataset.goal;
+    const cardId = goal.slice(0, -1);
+    const requiredSide = Number(goal.slice(-1));
+    const boardCard = elements.get(cardId);
+    const currentSide = boardCard?.classList.contains("flipped") ? 2 : 1;
+    const met = currentSide === requiredSide;
+
+    preview.classList.toggle("goal-met", met);
+    preview.setAttribute("aria-label", `${goal}: ${met ? "met" : "not met"}`);
+  });
+}
+updateCharacterGoals();
 
 const charactersToggle = document.querySelector("#characters-toggle");
 const charactersPanel = document.querySelector("#characters-panel");
