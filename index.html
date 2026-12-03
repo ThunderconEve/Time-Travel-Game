@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This City But Someone Invented a Time Machine</title>
+<style>
+* { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+:root { font-family: Arial, Helvetica, sans-serif; color: #30291f; background: #191817; }
+body {
+margin: 0; padding: 2.5vw;
+background:
+radial-gradient(ellipse at 18% 28%, #77716a24, transparent 44%),
+radial-gradient(ellipse at 83% 70%, #a9a19815, transparent 42%),
+repeating-linear-gradient(7deg, #ffffff05 0 1px, transparent 1px 4px, #00000012 4px 5px, transparent 5px 9px),
+repeating-linear-gradient(97deg, transparent 0 13px, #ffffff04 13px 14px, transparent 14px 31px),
+#191817;
+}
+#cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5vw; max-width: 1100px; margin: 0 auto; }
+.card { position: relative; min-width: 0; aspect-ratio: .72; perspective: 900px; perspective-origin: center; cursor: pointer; outline: none; container-type: inline-size;}
+.card:focus-visible { border-radius: 2cqw; box-shadow: 0 0 0 1px white, 0 0 0 2px #d6d89a; }
+.inner { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; transition: transform 520ms cubic-bezier(.2,.75,.25,1); }
+.card.flipped .inner { transform: rotateY(180deg)  }
+.face { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border: 1.7cqw solid var(--accent); border-radius: 5cqw; background: var(--paper); color: #30291f; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 1cqw 2.5cqw #0002; }
+.face.back { transform: rotateY(180deg) translateZ(1px);}
+.face.front { transform: translateZ(1px);}
+.date { flex: none; min-height: 16cqw; display: grid; place-items: center; padding: 2.5cqw; overflow: hidden; background: #171813; color: #d6d89a; font: bold 8cqw monospace; letter-spacing: .02em; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.title { flex: none; max-height: 30cqw; overflow: hidden; margin: 3cqw 3cqw 1.4cqw; text-align: center; font-size: 10cqw; line-height: 1.02; }
+.description { flex: none; max-height: 27cqw; overflow: hidden; margin: 0 3.5cqw 3cqw; text-align: center; font-size: 8cqw; line-height: 1.16; }
+.band, .rule-banner { margin-top: auto; flex: none; padding: 2.4cqw 2cqw; border-radius: 3cqw; background: var(--accent); color: #fff; font-size: 7cqw; font-weight: 800; font-style: italic; line-height: 1.08; text-align: center; }
+.lynchpin .art-row { flex: 1; min-height: 0; display: grid; place-items: center; padding: 1.5cqw 2cqw; }
+.lynchpin .main-art { width: 33%; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #211e18; color: #fff; }
+.lynchpin .main-art svg { display: block; width: 90%; height: 90%; }
+.lynchpin .flips { flex: none; margin: 0 2.5cqw 1.5cqw; color: #30291f; text-align: center; font-size: 7cqw; font-weight: 700; line-height: 1.12; }
+.lynchpin .band, .ripple .band { flex: none; margin: auto 0 0; padding: 2.5cqw 1.5cqw; border-radius: 50% 50% 0 0 / 4cqw 4cqw 0 0; font-size: 7cqw; letter-spacing: .05em; }
+.ripple .rule-banner { margin: auto 2cqw 2cqw; }
+.lynchpin .game-over { margin: auto 3cqw 1.5cqw; }
+.lynchpin:has(.game-over) .band { margin-top: 0; }
+.ripple .band { margin: 0; }
+.conditions { flex: 1; min-height: 0; display: flex; align-content: center; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1.8cqw; overflow: hidden; padding: 1.5cqw 2cqw; }
+.condition-ref { min-width: 21cqw; display: flex; flex-direction: column; align-items: center; }
+.condition-icon { width: 20cqw; height: 20cqw; display: grid; place-items: center; }
+.condition-icon svg { display: block; width: 100%; height: 100%; }
+.condition-id { margin-top: .8cqw; color: #30291f; font-size: 7cqw; font-weight: 700; }
+.join { font-size: 7cqw; font-weight: 900; text-transform: lowercase; }
+#notice { position: fixed; z-index: 10; left: 50%; bottom: 1rem; transform: translateX(-50%); max-width: calc(100vw - 2rem); padding: .8rem 1rem; border-radius: .5rem; background: #171813; color: white; text-align: center; font: 16px/1.4 Arial, sans-serif; box-shadow: 0 2px 12px #0008; }
+#notice[hidden] { display: none; }
+@media (max-width: 800px) { #cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5vw; } }
+@media (max-width: 520px) { body { padding: 3vw; } #cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vw; } }
+@media (max-width: 350px) { #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .inner { transition: none; } }
+
+</style>
+</head>
+<body>
+<main id="cards"></main>
+<div id="notice" hidden></div>
+
+<script>
+const svgArt = {
+svgA1: `<svg viewBox="0 0 512 416" fill="currentColor">
+<path d="M55 57H152L137 99L136 123L154 151L151 190L132 222L160 241L173 270L150 302L170 323L178 356L232 329L263 348L306 332L335 356L359 355L379 375L435 383V413H55Z"/>
+<path d="M201 251L177 166L174 219L201 251L252 79L224 267L251 214L246 270L376 112L264 271L429 211L309 292L398 311L333 313L376 323L285 312L336 286L287 299L315 262L253 286L270 250L223 273L231 218L208 257Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter"/>
+<path d="M282 68L296 62L309 68L315 80L307 91L291 91L282 84Z"/>
+<path d="M178 110L191 106L201 111L204 126L194 130L181 126Z"/>
+<path d="M399 157L413 158L411 178L398 181Z"/>
+<path d="M407 272L421 269L427 279L423 290L408 292L403 284Z"/></svg>`,
+
+svgA2: `<svg viewBox="0 0 512 512" fill="currentColor">
+<path d="M403.818 33.117l-369.554 15.4v46.012L426.97 79.425l-23.152-46.31zM385.334 99.04l-30.408 1.17 9.78 185.806 38.554-7.71L385.334 99.04zm-135.152 5.198l-18.39.71-2.694 15.61-26.578 18.75.13.866-.273-.047-3.063 17.738 6.188 1.07 4.617 30.395 31.532 5.445 14.543-27.088 6.186 1.07 3.063-17.74-.273-.046.416-.773-18.75-26.578 3.346-19.382zm-77.444 2.98l-22.82.878-39.47 54.775-1.692 33.138 63.982-88.79zm-77.625 2.985l-31.275 1.203-28.72 272.832 45.66 6.733 14.335-280.767zM236.928 128.1l14.457 20.49-34.947-6.035 20.49-14.455zm-20.516 32.718l28.87 4.985-7.012 13.064-19.63-3.39-2.228-14.66zM437.12 289.89l-76.434 15.288-44.99-14.998-28.706 28.703h169.457L437.12 289.89zm-260.05 2.268l-9.42 20.725h-16.386v18h8.205l-7.275 16h-22.93v18h14.75l-8.183 18h-26.568v18h18.386l-13.636 30h-24.75v18h16.568l-8.762 19.275 16.387 7.45 12.147-26.725h143.423l-6.75-18H133.785l13.637-30h103.605l-6.75-18h-88.673l8.18-18h73.74l-6.75-18h-58.807l7.273-16h45.535l-4.498-12h41.258l6-6h-80.113l6.035-13.276-16.387-7.45zm69.182 44.725l40.36 107.635c6.022-8.242 15.748-13.635 26.652-13.635 11.916 0 22.43 6.438 28.234 16h55.53c5.804-9.562 16.32-16 28.236-16 10.424 0 19.768 4.93 25.832 12.564l26.64-106.564H246.252zm67.012 112c-8.39 0-15 6.61-15 15s6.61 15 15 15 15-6.61 15-15-6.61-15-15-15zm112 0c-8.39 0-15 6.61-15 15s6.61 15 15 15 15-6.61 15-15-6.61-15-15-15z"/></svg>`,
+
+svgC1: `<svg viewBox="0 0 329 189" fill="currentColor" 
+  <path d="M 0 118 C 14 113, 27 107, 34 96 C 40 86, 40 73, 39 59 C 38 41, 41 25, 51 14 C 62 4, 78 2, 95 5 C 113 8, 128 18, 134 32 C 136 37, 136 42, 135 46 C 139 48, 141 51, 139 54 L 150 69 C 152 72, 150 75, 145 76 L 138 77 C 142 79, 143 82, 139 84 L 128 86 L 128 97 L 141 99 C 145 100, 145 104, 140 106 L 135 108 C 138 112, 136 117, 130 119 C 122 121, 113 118, 105 115 C 97 112, 90 114, 86 121 C 81 130, 82 142, 86 154 L 94 189 H 0 Z" />
+  <path d="M 329 118 C 315 113, 302 107, 295 96 C 289 86, 289 73, 290 59 C 291 41, 288 25, 278 14 C 267 4, 251 2, 234 5 C 216 8, 201 18, 195 32 C 193 37, 193 42, 194 46 C 190 48, 188 51, 190 54 L 179 69 C 177 72, 179 75, 184 76 L 191 77 C 187 79, 186 82, 190 84 L 201 86 L 201 97 L 188 99 C 184 100, 184 104, 189 106 L 194 108 C 191 112, 193 117, 199 119 C 207 121, 216 118, 224 115 C 232 112, 239 114, 243 121 C 248 130, 247 142, 243 154 L 235 189 H 329 Z" />
+</svg>`,
+
+svgC2: `<svg viewBox="0 0 256 256" fill="currentColor">
+<g transform="translate(1.4065934065934016 1.4065934065934016) scale(2.81 2.81)">
+<path d="M 68.387 53.898 l 9.54 -5.415 l -7.983 -25.775 c -6.433 -2.943 -16.794 -4.854 -26.166 -4.492 c -8.99 0 -22.166 15.592 -20.208 21.581 c 3.244 2.571 8.264 2.922 14.729 -3.956 c 2.187 0.215 5.521 -1.238 7.267 -2.436 l 5.041 3.687 l 0 0 L 68.387 53.898 z" transform=" matrix(1 0 0 1 0 0)"/>
+<path d="M 67.787 58.847 l -19.749 -18.67 l -2.765 -2.021 c -1.521 0.723 -3.386 1.398 -5.235 1.63 c -9.29 8.987 -16.304 5.256 -18.958 3.152 l -0.945 -0.749 l -0.376 -1.146 c -1.477 -4.517 1.442 -9.919 4.15 -13.656 c 1.353 -1.866 2.973 -3.731 4.755 -5.454 h -8.371 l -7.8 25.183 C 26.07 63.042 39.7 77.365 48.139 70.695 l 0.855 0.866 c 1.662 1.681 4.397 1.698 6.078 0.038 s 1.698 -4.397 0.038 -6.078 l 2.58 2.612 c 1.662 1.681 4.397 1.698 6.078 0.038 c 1.681 -1.661 1.698 -4.397 0.038 -6.078 l 0.263 0.293 c 1.662 1.681 4.658 1.943 6.34 0.283 c 1.522 -1.504 1.666 -3.878 0.451 -5.564 L 67.787 58.847 z" transform=" matrix(1 0 0 1 0 0)"/></g></svg>`,
+
+svgG1: `<svg viewBox="0 0 64 64" fill="currentColor">
+  <path d="M22 16v-5c0-1.7 1.3-3 3-3h2v2h-2c-.6 0-1 .4-1 1v5h-2z" />
+  <circle cx="28" cy="9" r="2.5" />
+  <path d="M42 16v-5c0-1.7-1.3-3-3-3h-2v2h2c.6 0 1 .4 1 1v5h2z" />
+  <circle cx="36" cy="9" r="2.5" />
+  <polygon points="12,18 52,18 49,24 15,24" />
+  <polygon points="18,26 46,26 43,52 21,52" />
+  <rect x="14" y="54" width="36" height="4" rx="1" />
+</svg>`,
+
+svgG2: `<svg viewBox="0 0 64 64" width="64" height="64" fill="currentColor">
+<g transform="rotate(-32 45 20)">
+    <path fill-rule="evenodd" d="M38.5 10h13v3.8c4.2 2.3 6.5 6.5 6.5 11.7 0 7.5-5.8 13.5-13 13.5s-13-6-13-13.5c0-5.2 2.3-9.4 6.5-11.7V10zm6.5 8.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/>
+    <circle cx="45" cy="7.5" r="2.4"/>  </g>
+  <g transform="rotate(-36 32 30)">
+    <path fill-rule="evenodd" d="M35 27.2h8.5a2.8 2.8 0 0 1 0 5.6H35a2.8 2.8 0 0 1 0-5.6zm.5 1.8a1 1 0 0 0 0 2h7.5a1 1 0 0 0 0-2h-7.5z"/>
+    <rect x="29" y="28.8" width="7.5" height="2.4" rx="1.2"/>
+    <path fill-rule="evenodd" d="M21.5 27.2H30a2.8 2.8 0 0 1 0 5.6h-8.5a2.8 2.8 0 0 1 0-5.6zm.5 1.8a1 1 0 0 0 0 2h7.5a1 1 0 0 0 0-2H22z"/>
+  </g>
+  <g transform="rotate(-24 19 44)">
+    <path fill-rule="evenodd" d="M12 32.5h14v4c4.5 2.5 7 7 7 12.5 0 8-6.3 14.5-14 14.5S5 57 5 49c0-5.5 2.5-10 7-12.5v-4zm7 9a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/>
+    <!-- Swivel Ring -->
+    <circle cx="19" cy="30" r="2.4"/>
+  </g></svg>`,
+
+svgJ1: `<svg fill="currentColor" viewBox="0 0 512 512"><path d="M54.184 19.512l116.02 144.838c-11.806 9.74-21.4 22.066-27.923 36.095L20.493 142.73v62.993l113.983 19.172c-1.12 6.056-1.707 12.295-1.707 18.67 0 3.502.177 6.965.52 10.378l-72.376 27.7 79.467.687c4.165 10.173 9.917 19.534 16.948 27.775L20.492 441.7v52.484h47.336l105.87-168.65c11.644 8.795 25.212 15.165 39.945 18.366l-23.7 150.284H294.22L253.25 344.69c8.668-1.524 16.964-4.14 24.744-7.7l37.262 42.268-21.326-51.365c6.885-4.792 13.16-10.402 18.68-16.692l182.533 146.61V348.556L329.43 284.865c4.29-9.722 7.118-20.227 8.195-31.238l84.7-25.93-86.78-7.008c-2.26-9.89-5.955-19.242-10.852-27.825l170.452-87.398V23.924L311.918 175.15c-5.33-5.95-11.342-11.28-17.912-15.86l15.533-38.382-29.968 29.967c-9.608-4.595-20.034-7.74-30.996-9.148L269.89 19.512h-40.12l1.27 121.478c-19.017.808-36.716 6.816-51.706 16.64L94.102 19.51H54.184z"/></svg>`,
+
+svgJ2: `<svg viewBox="0 0 512 512" fill="none"><path fill="currentColor" d="M278 103c17-18 47-18 82-2 29 14 58 31 82 47 4 3 4 8 0 12-35 35-82 61-136 66V165c0-14-10-25-22-25s-22 11-22 25v62c-54-5-101-31-136-66-4-4-4-9 0-12 24-16 53-33 82-47 35-16 65-16 82 2z"/><path stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M166 414c-19-14-31-37-31-63v-56c0-14 10-25 22-25s22 11 22 25v2m0 0v-14c0-14 10-25 22-25s22 11 22 25v3m0 0v-15c0-14 10-25 22-25s22 11 22 25v11m0 0V165c0-14 10-25 22-25s22 11 22 25v175c0 31-12 58-31 74"/></svg>`,
+
+svgL1: `<svg viewBox="0 0 256 256" fill="currentColor" >
+<g style="stroke: none; stroke-width: 0; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10;" transform="translate(1.4065934065934016 1.4065934065934016) scale(2.81 2.81)">
+<polygon points="76.24,17.52 53.76,22.47 58.71,0 31.29,0 36.24,22.47 13.76,17.52 13.76,44.95 37.16,39.8 31.29,90 58.71,90 52.84,39.8 76.24,44.95 "style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10;" transform="  matrix(1 0 0 1 0 0) "/>
+</g>
+</svg>`,
+
+svgL2: `<svg viewBox="0 0 110 85" width="100%" height="100%" fill="currentColor"><defs><mask id="m"><rect width="110" height="85" fill="#fff"/><g fill="#fff" stroke="#000" stroke-width="2" stroke-linejoin="round"><path d="M27 20c-1-8 9-11 16-7 5-7 18-6 20 4 5 3 4 11-2 13l-29-5z"/><path d="M18 46c-8-1-9-13-2-16 0-9 13-11 19-5 7-3 14 2 14 8 5-1 9 4 7 9 3 0 6 4 4 8H22z"/><path d="M55 31c6-5 16-3 18 4 6 1 8 8 5 12 6 1 9 7 6 12 5 0 9 5 6 9L58 55z"/><path d="M14 48c-3 4-1 9 4 9 3 2 8 0 8-4 3-2 2-7-3-7z"/></g><path d="M12 52c-3-4-2-9 1-13 1 3 3 5 2 8 1 2 0 4-3 5z" fill="#fff"/><circle cx="12.5" cy="48.5" r="1" fill="#000"/><g fill="#fff" stroke="#000" stroke-width="1.8" stroke-linejoin="round"><path d="M3 85l2-21c1-6 4-10 8-10s6 4 6 9h2l1-4c2-1 4 1 3 4l-2 11-3 11z"/><path d="M91 85l2-13c1-3 3-4 4-5-1-3 1-6 4-6s5 3 4 6c2 1 4 3 4 7l1 11z"/><path d="M69 85l2-16c1-3 3-4 5-5-1-4 1-7 5-7s6 3 5 7c2 1 4 3 5 7l2 14z"/><path d="M50 85l2-17c1-3 3-4 5-5-1-4 1-8 6-8 4 0 6 4 5 8 2 1 4 3 5 7l2 15z"/><path d="M19 85l4-21c1-4 4-6 7-7-1-5 2-10 7-10s8 4 7 9l7-2 3-10c-1-2 0-5 3-5s4 3 2 6l-3 13c-1 3-4 5-7 6l-3 2 3 19z"/></g><g fill="#000"><ellipse cx="13" cy="60" rx="2.5" ry="1.1"/><ellipse cx="37.5" cy="54" rx="3.2" ry="1.3" transform="rotate(-5 37.5 54)"/><ellipse cx="63" cy="61" rx="2.8" ry="1.1"/></g></mask></defs><g mask="url(#m)"><path d="M100 68V28c0-2-2-3-4-3h-4v-2h5c3 0 5 2 5 5v40z"/><ellipse cx="95" cy="24" rx="3.5" ry="1.8" transform="rotate(10 95 24)"/><path d="M76 55V42h4v-7h13v17h13v20H76z"/><path d="M27 20c-1-8 9-11 16-7 5-7 18-6 20 4 5 3 4 11-2 13l-29-5z"/><path d="M18 46c-8-1-9-13-2-16 0-9 13-11 19-5 7-3 14 2 14 8 5-1 9 4 7 9 3 0 6 4 4 8H22z"/><path d="M55 31c6-5 16-3 18 4 6 1 8 8 5 12 6 1 9 7 6 12 5 0 9 5 6 9L58 55z"/><path d="M14 48c-3 4-1 9 4 9 3 2 8 0 8-4 3-2 2-7-3-7z"/><path d="M12 52c-3-4-2-9 1-13 1 3 3 5 2 8 1 2 0 4-3 5z"/><path d="M3 85l2-21c1-6 4-10 8-10s6 4 6 9h2l1-4c2-1 4 1 3 4l-2 11-3 11z"/><path d="M91 85l2-13c1-3 3-4 4-5-1-3 1-6 4-6s5 3 4 6c2 1 4 3 4 7l1 11z"/><path d="M69 85l2-16c1-3 3-4 5-5-1-4 1-7 5-7s6 3 5 7c2 1 4 3 5 7l2 14z"/><path d="M50 85l2-17c1-3 3-4 5-5-1-4 1-8 6-8 4 0 6 4 5 8 2 1 4 3 5 7l2 15z"/><path d="M19 85l4-21c1-4 4-6 7-7-1-5 2-10 7-10s8 4 7 9l7-2 3-10c-1-2 0-5 3-5s4 3 2 6l-3 13c-1 3-4 5-7 6l-3 2 3 19z"/></g></svg>`,
+
+svgN1: `<svg viewBox="0 0 100 108" fill="currentColor"><path d="M0 11c12.5 2.5 22.5 11.5 26.8 23.8 7.5 0 14 3.5 18.2 9.2-5.5 4.2-8.5 10.5-8.5 17.5s3 13.3 8.5 17.5c-4.2 5.7-10.7 9.2-18.2 9.2C22.5 100.5 12.5 105.5 0 108z"/><g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32.5 30.2C36.8 21.8 44 17.8 51.2 17.8l-3.8 11c6.8-2.5 14.5-2.8 20.5-2.2l-4.8 9.8c12-.8 24-.8 35.5-.8M50.2 46.5L77 42.5M50.2 76.5L77 80.5M55.5 91.5c-2.5-2.5-2.8-6.5 0-6.5h21.5M32.5 92.8c4.3 8.4 11.5 12.4 18.7 12.4l-3.8-8.5c6.8 2.5 14.5 2.8 20.5 2.2l-4.8-9.8c12 .8 24 .8 35.5.8"/></g></svg>`,
+
+svgN2: `<svg viewBox="0 0 468.261 468.26" fill="currentColor">
+<g>
+<g>
+<path d="M353.02,221.89c4.448-1.287,9.133-2.008,13.994-2.008c2.597,0,5.125,0.26,7.618,0.635    c5.858,0.894,11.409,2.731,16.422,5.456l-1.987-23.267c-0.413-4.853-2.681-9.079-5.995-12.145    c-25.98-42.254-137.242-128.308-252.774-37.895c0,0-23.598,18.667-11.596,62.031l21.315-12.173    c4.391-2.508,9.374-3.835,14.429-3.835c1.477,0,2.968,0.12,4.429,0.339l52.952,8.173l40.503,6.252l15.172,2.338    c7.683,1.185,14.438,5.29,19.027,11.556c4.593,6.264,6.464,13.941,5.286,21.624c-1.587,10.279-8.656,18.675-17.882,22.454    c-0.497,0.208-1.01,0.384-1.53,0.568c-2.945,1.01-6.052,1.631-9.285,1.631c-1.495,0-3.006-0.111-4.477-0.344l-43.803-6.761    l19.871,49.676c3.148,8.841,2.473,18.346-1.555,26.513l22.374,1.663c0.729,0.053,1.462,0.085,2.184,0.085    c9.109,0,17.757-4.216,23.367-11.494c6.06-7.858,7.767-18.222,4.541-27.615l-10.997-31.959    c2.112,0.714,22.165-8.363,44.987-20.302C325.1,238.056,337.519,226.368,353.02,221.89z"/>
+<polygon points="105.561,289.207 153.756,291.415 148.715,277.252 129.037,275.79   "/>
+<path d="M468.261,282.767c0-10.376-8.407-18.775-18.774-18.775H417.09c0.269,2.108,0.449,4.244,0.449,6.424    c0,11.742-4.056,22.53-10.8,31.126h42.747C459.854,301.542,468.261,293.138,468.261,282.767z"/>
+<path d="M367.014,314.682c12.295,0,23.419-5.037,31.446-13.141c7.91-7.99,12.804-18.983,12.804-31.126    c0-2.188-0.217-4.323-0.521-6.424c-1.835-12.599-8.924-23.483-19.031-30.302c-7.053-4.759-15.553-7.536-24.697-7.536    c-0.232,0-0.461,0.03-0.686,0.03c-4.444,0.072-8.732,0.777-12.771,2.058c-10.54,3.362-19.336,10.571-24.794,19.965    c-3.799,6.532-6.016,14.099-6.016,22.201C322.747,294.861,342.564,314.682,367.014,314.682z"/>
+<path d="M0.029,318.376c-0.697,15.249,11.141,28.24,26.407,28.946l176.296,8.074c8.74,0,17.054-4.188,22.255-11.208    c0.463-0.63,0.726-1.343,1.13-2c4.412-7.125,5.551-15.802,2.711-23.776l-14.517-36.275l-6.688-16.73l-47.574-7.342l-9.543,5.458    l5.063,14.242l7.238,20.354l-67.419-3.103l-29.777,17.02c-4.216,2.413-8.989,3.703-13.833,3.8c-0.194,0-0.383,0.04-0.579,0.04    c-10.417,0-20.097-5.61-25.265-14.659c-1.575-2.758-2.557-5.735-3.162-8.769C10.291,294.701,0.628,305.272,0.029,318.376z"/>
+<path d="M204.917,258.63l2.347,0.36l1.264,0.2l3.604,0.562l47.466,7.321c1.186,0.185,2.353,0.272,3.519,0.272    c0.404,0,0.789-0.084,1.194-0.112c2.66-0.14,5.213-0.729,7.59-1.735c7.041-2.974,12.451-9.365,13.709-17.477    c1.924-12.447-6.608-24.088-19.051-26.012l-10.287-1.587l-50.306-7.763l-13.511-2.09l-3.493-0.541l-31.042-4.791    c-1.154-0.181-2.314-0.265-3.468-0.265c-3.947,0-7.851,1.02-11.319,3.005l-22.478,12.844l-80.795,46.17    c-7.027,4.02-11.053,11.209-11.411,18.738c-0.05,1.042-0.028,2.084,0.068,3.134c0.096,1.046,0.323,2.072,0.555,3.098    c0.487,2.101,1.18,4.172,2.304,6.136c3.845,6.729,10.638,10.596,17.829,11.229c0.667,0.064,1.311,0.261,1.986,0.261    c0,0,0,0,0.006,0c3.829,0,7.724-0.966,11.289-3.006l21.179-12.102l5.087-2.906l5.085-2.913l23.992-13.718l24.988-14.282    l2.771-1.579l2.771-1.587l10.474-5.986L204.917,258.63z"/>
+</g>
+</g>
+</svg>`,
+
+svgR1: `<svg viewBox="0 0 130 146" width="130" height="146" fill="currentColor">
+  <circle cx="38" cy="36" r="7.5" />
+  <path d="M 38 45 C 32 45 29 51 28 60 L 27 77 A 2.5 2.5 0 0 0 32 77 L 33 60 L 36 59 L 38 82 L 35 106 L 33 130 A 2.8 2.8 0 0 0 38.5 130.5 L 41 107 L 43 97 L 49 111 L 58 125 A 2.8 2.8 0 0 0 62.5 122 L 54 107 L 49 85 L 47 61 L 50 61 L 57 76 A 2.5 2.5 0 0 0 61.5 74 L 54 56 C 51 49 46 45 38 45 Z" />
+  <circle cx="84" cy="18" r="8" />
+  <path d="M 82 26 C 76 26 74 30 73 37 L 72 47 A 2.2 2.2 0 0 0 76.4 47.4 L 78 37 L 79 59 L 80 59 L 81 80 A 2.2 2.2 0 0 0 85.4 79.8 L 84 59 L 90 59 L 92 77 A 2.2 2.2 0 0 0 96.4 76.6 L 94 59 L 98 58 L 91 38 L 94 45 A 2.2 2.2 0 0 0 98 43.2 L 93 30 C 91 26 88 26 82 26 Z" />
+</svg>`,
+
+svgR2: `<svg viewBox="-50 -25 400 400">
+<path fill="currentColor" fill-rule="evenodd" d="M45 10c-4 0-7 3-10 9L18 50c-3 6-3 11-2 18l2 18c1 7 5 11 12 13l76 27-5 29-83 21c-6 2-8 6-7 12l2 9-9 5c-4 2-4 6-2 11l38 62c18 20 45 32 82 35l50-4c54-12 102-44 136-91 14-25 18-57 15-100-3-27-10-47-21-59-6-7-15-11-28-13L52 10c-3 0-5 0-7 0zM99 31l180 26 6 11-188-29zM33 85l91 32 5 5-97-33zm86 44h8l7 29h-20zm15-10 6 1 6 38h-5zm-31 44 29 2 6 4-94 18-1-5zm8 16 32 6v5L24 205l-3-8zm190-108c8 10 12 24 14 42l-7 1c-2-18-6-31-13-40zm14 51c1 22-2 43-8 61l-6-3c5-17 8-37 7-57zm-12 71c-11 24-27 45-47 63l-5-6c19-17 34-37 45-60zm-57 71c-20 15-43 26-69 32l-2-7c25-6 47-16 66-31zm-82 35c-18 3-36 3-53 0l1-7c16 3 34 3 51 0zm-66-3c-21-6-39-17-53-33l5-5c14 15 31 25 50 31zm-60-41c-12-15-22-32-29-48l7-3c7 15 16 31 28 46z"/>
+</svg>`,
+
+svgU1: `<svg viewBox="0 0 64 64" width="64" height="64" fill="currentColor">
+  <polygon points="8,58 11,51 43,51 46,58" />
+  <rect x="16" y="7" width="8" height="45" />
+  <polygon points="15,7 51,7 48.5,15 15,15" />
+  <polygon points="24,25 36,15 41,15 24,30" />
+  <rect x="44.5" y="15" width="3" height="9" />
+</svg>`,
+
+svgU2: `<svg viewBox="0 0 216 144" width="216" height="144" fill="currentColor">
+  <circle cx="80.5" cy="45" r="18.5" />
+  <path d="M 103 39 L 119 10 A 7 7 0 0 1 131.5 16.5 L 109.5 59.5 C 113.5 66 119 72 125 78 C 121.5 85 120.5 96 122.5 106 C 126.5 109.5 132.5 111 137.5 109 L 141.5 114 C 132.5 123.5 117.5 126.5 104.5 119 C 90.5 111 79 94.5 74.5 80.5 L 20.5 95 A 7.5 7.5 0 0 1 16.5 80.5 L 74.5 65 C 89.5 68 104.5 58 103 39 Z" />
+  <path d="M 125.5 99 C 124 88 126 76 133.5 73.5 C 138.5 72 143.5 75 147.5 80 L 174 112.5 A 9.5 9.5 0 0 1 159.5 125 L 135 95.5 C 134 94.5 133 95.5 133 97.5 C 133 99.5 134.5 101 135.5 102 L 134 104 C 130.5 104 127 102 125.5 99 Z" />
+  <path d="M 142.5 71 L 168.5 23.5 A 9.5 9.5 0 0 1 185.5 32.5 L 156.5 87.5 C 152.5 81.5 147.5 75.5 142.5 71 Z" />
+</svg>`,
+
+
+svgX1: `<svg viewBox="0 0 64 64" width="64" height="64">
+  <circle cx="15" cy="14" r="6.5" fill="currentColor" />
+  <circle cx="49" cy="14" r="6.5" fill="currentColor" />
+  <circle cx="32" cy="52" r="6.5" fill="currentColor" />
+  <path d="M 15 14 L 32 32 L 49 14 M 32 32 L 32 52" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+</svg>`,
+svgX2: `<svg viewBox="0 0 64 64" width="64" height="64" fill="currentColor"> <polygon points="32,27 29,19 21,15 11,8 22,12 31,17 34,26" /> <polygon points="34,27 39,20 48,17 56,11 47,14 37,18 32,26" /> <polygon points="35,31 44,30 51,34 59,33 50,31 43,27 33,29" /> <polygon points="33,34 36,43 34,51 39,59 36,50 39,42 35,32" /> <polygon points="30,33 23,37 19,45 11,52 17,43 21,34 29,31" /> <polygon points="29,30 20,28 13,29 5,26 14,26 21,25 31,28" /> <polygon points="32,24 37,30 32,36 27,30" /> <polygon points="25,10 27,7 28,11" /> <polygon points="44,23 48,22 46,25" /> <polygon points="26,48 29,51 25,52" /> </svg>`
+};
+
+
+const makeEvent = (id, type, sides, flips = []) => ({
+id,
+type,
+flips,
+sides: sides.map(([title, text], i) => ({
+title,
+text,
+icon: type === "lynchpin" ? `svg${id}${i + 1}` : null}))
+});
+
+const eventData = [
+makeEvent("A", "lynchpin", [
+["Stanton Mines Collapse", "30 lives claimed in geological event"],
+["Stanton Mine Avoided", "Mysterious traveller prevents collapse"]
+], ["B", "D"]),
+
+makeEvent("B", "ripple", [
+["Edwin Stanton Runs for Office", "Campaign promises to reduce mining regulation"],
+["Mining Conditions Under Scrutiny", "Payouts to workers threaten company"]
+]),
+
+makeEvent("C", "lynchpin", [
+["Thomas Light Denies Albert Wily's Proposition", "Refuses to turn the wheels"],
+["Thomas Light and Albert Wily Unite", "Unveil new line of machine-men"]
+], ["D", "E", "F", "K", "P"]),
+
+makeEvent("D", "ripple", [
+["Emily Stanton Estranged", "War Secretary Stanton ignores questions"],
+["Stanton Industries Bankrupted", ""]
+]),
+
+makeEvent("E", "ripple", [
+["Emily Stanton Killed", "Thomas Light captured in beggar's cemetery"],
+["Emily Stanton Leads Factory Protest", "Protesting worsening conditions for workers"]
+]),
+makeEvent("F", "ripple", [
+["Thomas Light Acquitted", "Exiled to the outskirts"],
+["Wilight Industries Announces Militia Robots", "To replace the mine's working parts"]
+]),
+
+makeEvent("G", "lynchpin", [
+["Albert Wily Takes Control", "Will lead this city to a brighter tomorrow"],
+["Albert Wily Arrested", "Found guilty of strategic political murders"]
+], ["H", "I", "K"]),
+
+makeEvent("H", "ripple", [
+["City Edges Towards Totalitarianism", ""],
+["Wily Escapes Prison and Vows Vengeance", ""]
+]),
+makeEvent("I", "ripple", [
+["The Streets Are Swept", "The city reports low rates of unhoused and protestors"],
+["Wily Attacks City", "Legions marching from distant fortress"]
+]),
+
+makeEvent("J", "lynchpin", [
+["Insurgents Attack Telescreen Tower", "Martial law declared"],
+["Motorcyclist Arrested for Noise Disturbance", "Keep quiet"]
+], ["M"]),
+
+makeEvent("K", "ripple", [
+["Legion Marches the Streets", "We Are Your Hope, We have control. We keep you safe."],
+["Crimewave!", "Rioting in the streets"]
+]),
+makeEvent("L", "lynchpin", [
+["Protoman Fights Alone", "Dies alone"],
+["Robot Masters Attacked by Mob", "No survivors"]
+], ["M", "O", "S", "T", "W"]),
+
+makeEvent("M", "ripple", [
+["This Is How It Has to Be", "The city will not stand for itself"],
+["Rebellion Grows in Secret", "Red bandanaed gang organises resistance"]
+]),
+makeEvent("N", "lynchpin", [
+["Megaman Fights Legion's Commander", ""],
+["Megaman Joins Wily", ""]
+], ["O", "P", "Q", "T"]),
+
+makeEvent("O", "ripple", [
+["Destroy him!", "Megaman strikes fatal blow and abandons the city"],
+["Sons of Fate Storm the Fortress", "They lay waste to his fortress before they are overwhelmed"]
+]),
+makeEvent("P", "ripple", [
+["Thomas Light Grieves His Broken Family", ""],
+["Emily Light II Joins Rebellion", ""]
+]),
+makeEvent("Q", "ripple", [
+["News of Secret Project", "News of Project BASS reported in radio chatter"],
+["Protoman Is Scrapped for Parts", "Megaman escapes to the outskirts"]
+]),
+
+makeEvent("R", "lynchpin", [
+["I Know a Hero Will Come", "The Girl recruits Megaman"],
+["All of Your Heroes Are Gone", "Megaman remains exiled in the outskirts"]
+], ["S"]),
+
+makeEvent("S", "ripple", [
+["Split the Night", "Wily fires rockets into the city"],
+["No One Will Come", "The rebellion is crushed"]
+]),
+makeEvent("T", "ripple", [
+["Tower Summit Capture", "Light confronts Wily alone"],
+["A Show of Force", "Citizens storm the tower"]
+]),
+makeEvent("U", "lynchpin", [
+["The Fate", "Thomas Light is hanged"],
+["The Fall", "Albert Wily dies in a fall"]
+], ["V", "W"]),
+makeEvent("V", "ripple", [
+["Project BASS Activated", "Protoman's reprogrammed corpse lays waste"],
+["Project BASS Contained", "Plans destroyed and parts buried"]
+]),
+makeEvent("W", "ripple", [
+["The City Burns to Ashes", ""],
+["The City Is Rebuilt from Ashes", ""]
+]),
+makeEvent("X", "lynchpin", [
+["He Left Us a Way Out", "In a cold underground lab"],
+["Time Travel Designs Destroyed", "Time sets irrevocably"]
+])
+];
+
+const rippleConditions = {
+B: {
+1: { join: "and", refs: [{ id: "A", side: "2" }] },
+2: { join: "and", refs: [{ id: "A", side: "1" }] }
+},
+D: {
+1: { join: "or", refs: [{ id: "A", side: "2" }, { id: "C", side: "2" }] },
+2: { join: "and", refs: [{ id: "A", side: "1" }, { id: "C", side: "1" }] }
+},
+E: {
+1: { join: "and", refs: [{ id: "C", side: "2" }] },
+2: { join: "and", refs: [{ id: "C", side: "1" }] }
+},
+F: {
+1: { join: "and", refs: [{ id: "C", side: "2" }] },
+2: { join: "and", refs: [{ id: "C", side: "1" }] }
+},
+H: {
+1: { join: "and", refs: [{ id: "G", side: "2" }] },
+2: { join: "and", refs: [{ id: "G", side: "1" }] }
+},
+I: {
+1: { join: "and", refs: [{ id: "G", side: "2" }] },
+2: { join: "and", refs: [{ id: "G", side: "1" }] }
+},
+K: {
+1: { join: "and", refs: [{ id: "C", side: "1" }, { id: "G", side: "2" }] },
+2: { join: "or", refs: [{ id: "C", side: "2" }, { id: "G", side: "1" }] }
+},
+M: {
+1: { join: "or", refs: [{ id: "J", side: "2" }, { id: "L", side: "2" }] },
+2: { join: "and", refs: [{ id: "J", side: "1" }, { id: "L", side: "1" }] }
+},
+O: {
+1: { join: "and", refs: [{ id: "N", side: "2" }] },
+2: { join: "or", refs: [{ id: "N", side: "1" }, { id: "L", side: "2" }] }
+},
+P: {
+1: { join: "and", refs: [{ id: "C", side: "2" }, { id: "N", side: "1" }] },
+2: { join: "or", refs: [{ id: "C", side: "1" }, { id: "N", side: "2" }] }
+},
+Q: {
+1: { join: "and", refs: [{ id: "N", side: "2" }] },
+2: { join: "and", refs: [{ id: "N", side: "1" }] }
+},
+S: {
+1: { join: "and", refs: [{ id: "R", side: "2" }, { id: "L", side: "1" }] },
+2: { join: "or", refs: [{ id: "R", side: "1" }, { id: "L", side: "2" }] }
+},
+T: {
+1: { join: "or", refs: [{ id: "L", side: "2" }, { id: "N", side: "2" }] },
+2: { join: "and", refs: [{ id: "L", side: "1" }, { id: "N", side: "1" }] }
+},
+V: {
+1: { join: "and", refs: [{ id: "U", side: "2" }] },
+2: { join: "and", refs: [{ id: "U", side: "1" }] }
+},
+W: {
+1: { join: "or", refs: [{ id: "U", side: "2" },{ id: "L", side: "2" }] },
+2: { join: "and", refs: [{ id: "U", side: "1" }, { id: "L", side: "1" }] }
+}
+};
+
+const layout = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X"];
+
+const cardById = new Map(eventData.map(event => [event.id, event]));
+const elements = new Map();
+const container = document.querySelector("#cards");
+const notice = document.querySelector("#notice");
+let noticeTimer;
+
+function sideAccent(eventType, sideIndex) {
+if (eventType === "ripple") return sideIndex === 0 ? "#2878d0" : "#d52b83";
+return sideIndex === 0 ? "#17477f" : "#a9233f";
+}
+
+function sidePaper(eventType, sideIndex) {
+return sideIndex === 0 ? "#dceaff" : "#f8dceb";
+}
+
+function makeFace(eventDataItem, side, sideIndex) {
+const face = document.createElement("div");
+face.className = `face ${eventDataItem.type} ${sideIndex ? "back" : "front"}`;
+face.style.setProperty("--accent", sideAccent(eventDataItem.type, sideIndex));
+face.style.setProperty("--paper", sidePaper(eventDataItem.type, sideIndex));
+
+const date = document.createElement("div");
+date.className = "date";
+date.textContent = `${eventDataItem.id}${sideIndex ? "2" : "1"}`;
+face.append(date);
+
+const title = document.createElement("h2");
+title.className = "title";
+title.textContent = side.title;
+face.append(title);
+
+const description = document.createElement("p");
+description.className = "description";
+description.textContent = side.text;
+face.append(description);
+
+if (eventDataItem.type === "ripple") {
+const banner = document.createElement("div");
+banner.className = "rule-banner";
+banner.textContent = "Flip this card if";
+face.append(banner);
+
+const conditions = document.createElement("div");
+conditions.className = "conditions";
+const sideNumber = sideIndex + 1;
+const sideRules = rippleConditions[eventDataItem.id]?.[sideNumber] ?? {
+join: "and",
+refs: []
+};
+
+sideRules.refs.forEach((condition, index) => {
+if (index > 0) {
+const join = document.createElement("span");
+join.className = "join";
+join.textContent = sideRules.join;
+conditions.append(join);
+}
+
+const referencedEvent = cardById.get(condition.id);
+const referencedSideIndex = condition.side === "2" ? 1 : 0;
+const reference = document.createElement("div");
+reference.className = "condition-ref";
+
+const icon = document.createElement("div");
+icon.className = "condition-icon";
+icon.style.color = referencedEvent
+? sideAccent(referencedEvent.type, referencedSideIndex)
+: "#30291f";
+
+if (referencedEvent) {
+const iconName = referencedEvent.sides[referencedSideIndex].icon;
+if (iconName && svgArt[iconName]) icon.innerHTML = svgArt[iconName];
+}
+
+reference.append(icon);
+
+const eventCode = document.createElement("div");
+eventCode.className = "condition-id";
+eventCode.textContent = `${condition.id}${condition.side}`;
+reference.append(eventCode);
+conditions.append(reference);
+});
+
+face.append(conditions);
+
+const band = document.createElement("div");
+band.className = "band";
+band.textContent = "RIPPLEPOINT";
+face.append(band);
+} else {
+const row = document.createElement("div");
+row.className = "art-row";
+
+const art = document.createElement("div");
+art.className = "main-art";
+if (side.icon && svgArt[side.icon]) art.innerHTML = svgArt[side.icon];
+row.append(art);
+face.append(row);
+
+if (eventDataItem.flips?.length) {
+const flips = document.createElement("div");
+flips.className = "flips";
+flips.textContent = `Affects: ${eventDataItem.flips.map(id => `${id}`).join(", ")}`;
+face.append(flips);
+}
+
+if (eventDataItem.id === "X" && sideIndex === 1) {
+const banner = document.createElement("div");
+banner.className = "rule-banner game-over";
+banner.textContent = "Game Over";
+face.append(banner);
+}
+
+const band = document.createElement("div");
+band.className = "band";
+band.textContent = "LYNCHPIN";
+face.append(band);
+}
+
+return face;
+}
+
+function fillCard(element, id) {
+if (element.dataset.ready) return;
+const data = cardById.get(id);
+if (!data) return;
+
+const inner = document.createElement("div");
+inner.className = "inner";
+inner.append(
+makeFace(data, data.sides[0], 0),
+makeFace(data, data.sides[1], 1)
+);
+element.append(inner);
+element.dataset.ready = "true";
+}
+
+function showNotice(message) {
+notice.textContent = message;
+notice.hidden = false;
+clearTimeout(noticeTimer);
+noticeTimer = setTimeout(() => { notice.hidden = true; }, 3500);
+}
+
+function flipCard(element, id) {
+if (!element.dataset.ready) fillCard(element, id);
+const gameOver = elements.get("X")?.dataset.gameOver === "true";
+if (gameOver && id !== "X") return;
+
+const flipped = element.classList.toggle("flipped");
+if (id === "X") {
+if (flipped) {element.dataset.gameOver = "true";}
+else {delete element.dataset.gameOver;}}
+}
+
+layout.forEach(id => {
+const card = document.createElement("article");
+card.className = "card";
+card.tabIndex = 0;
+card.dataset.id = id;
+
+card.addEventListener("click", () => flipCard(card, id));
+card.addEventListener("keydown", event => {
+if (event.key === "Enter" || event.key === " ") {
+event.preventDefault();
+flipCard(card, id);
+}
+});
+
+container.append(card);
+elements.set(id, card);
+});
+
+const observer = new IntersectionObserver(entries => {
+entries.forEach(entry => {
+if (!entry.isIntersecting) return;
+const card = entry.target;
+fillCard(card, card.dataset.id);
+observer.unobserve(card);});},
+{rootMargin: "250px"});
+elements.forEach(card => observer.observe(card));
+
+layout.forEach((id, index) => {
+const card = elements.get(id);
+const prepare = () => fillCard(card, id);
+
+if ("requestIdleCallback" in window)
+{requestIdleCallback(prepare, { timeout: 1200 + index * 50 });}
+else {setTimeout(prepare, index * 40);}
+});
+</script>
+</body>
+</html>
