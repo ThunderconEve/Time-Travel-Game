@@ -49,11 +49,207 @@ repeating-linear-gradient(97deg, transparent 0 13px, #ffffff04 13px 14px, transp
 @media (max-width: 520px) { body { padding: 3vw; } #cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vw; } }
 @media (max-width: 350px) { #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .inner { transition: none; } }
+#rules-toggle {
+position: fixed;
+z-index: 20;
+top: 1rem;
+right: 1rem;
+padding: .7rem 1rem;
+border: 1px solid #d6d89a;
+border-radius: .5rem;
+background: #171813;
+color: #fff;
+font: bold 1rem Arial, sans-serif;
+cursor: pointer;
+}
 
+#rules-panel {
+position: fixed;
+z-index: 30;
+inset: 1rem 1rem 1rem auto;
+width: min(36rem, calc(100vw - 2rem));
+overflow-y: auto;
+padding: 1.25rem;
+border: 2px solid #d6d89a;
+border-radius: .75rem;
+background: #f4f0e7;
+color: #30291f;
+box-shadow: 0 8px 32px #000a;
+font: 1rem/1.5 Arial, sans-serif;
+}
+
+#rules-panel[hidden] {
+display: none;
+}
+
+.rules-panel__header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 1rem;
+}
+
+.rules-panel__header h1 {
+margin: 0;
+font-size: 1.6rem;
+}
+
+#rules-close {
+border: 0;
+background: transparent;
+color: inherit;
+font-size: 2rem;
+line-height: 1;
+cursor: pointer;
+}
+
+#rules-panel h2 {
+margin: 1.4rem 0 .4rem;
+font-size: 1.2rem;
+}
+
+#rules-panel p,
+#rules-panel ol {
+margin: .6rem 0;
+}
+
+#rules-panel ol {
+padding-left: 1.4rem;
+}
+
+#rules-panel li {
+margin: .45rem 0;
+}
+
+#rules-panel details {
+margin: .5rem 0;
+padding: .65rem .75rem;
+border-radius: .4rem;
+background: #fff;
+}
+
+#rules-panel summary {
+font-weight: bold;
+cursor: pointer;
+}
+
+#rules-panel details p {
+margin-bottom: 0;
+}
 </style>
 </head>
 <body>
 <main id="cards"></main>
+  
+<button
+id="rules-toggle"
+type="button"
+aria-expanded="false"
+aria-controls="rules-panel"
+>
+How to play & FAQs
+</button>
+
+<aside id="rules-panel" hidden aria-labelledby="rules-title">
+<div class="rules-panel__header">
+<h1 id="rules-title">How to play</h1>
+<button id="rules-close" type="button" aria-label="Close rules">×</button>
+</div>
+
+<p>
+You’re competing time-travellers, each trying to make history fit your
+character’s timeline. Choose a different character from the others.
+When time travel is uninvented, you win if your character’s requirements
+are satisfied.
+</p>
+
+<p>
+Each card has two possible outcomes: side 1 is blue and side 2 is red.
+<strong>Lynchpins</strong> are events players can deliberately change.
+<strong>Ripplepoints</strong> change when the conditions shown on their
+sides are met.
+</p>
+
+<h2>What happens in a round?</h2>
+<ol>
+<li>Players take turns in the agreed order.</li>
+<li>
+On your turn, use your action to flip one lynchpin to the outcome you want.
+</li>
+<li>
+After the flip, check its listed ripplepoints and resolve any whose
+conditions are met.
+</li>
+<li>
+You also have a bonus action. Use it to flip a second lynchpin, or save it
+to try to prevent another player’s flip this round.
+</li>
+<li>
+Continue in turn order until everyone has used or passed their actions
+and bonus actions. Then a new round begins.
+</li>
+</ol>
+
+<h2>Example round</h2>
+<p>
+Eve flips a lynchpin. The group checks the ripplepoints it affects. One
+ripplepoint has an <strong>OR</strong> condition, and one matching condition
+is true, so it flips. Another has an <strong>AND</strong> condition, but
+only one of its two conditions is true, so it stays as it is. The group
+then checks for further ripple effects. Later, another player may spend
+their bonus action to try to prevent a lynchpin flip.
+</p>
+
+<h2>Frequently asked questions</h2>
+
+<details>
+<summary>How do I read a condition like A2?</summary>
+<p>
+It refers to side 2 of card A. AND means every listed condition must be
+true; OR means at least one must be true.
+</p>
+</details>
+
+<details>
+<summary>Can a ripplepoint flip back?</summary>
+<p>
+Yes. Recheck affected ripplepoints after relevant changes. If their
+conditions are no longer met, they may flip back.
+</p>
+</details>
+
+<details>
+<summary>What if ripplepoints keep flipping back and forth?</summary>
+<p>
+Stop the loop and leave the card on the side preferred by the player
+whose action or bonus action most recently caused the change.
+</p>
+</details>
+
+<details>
+<summary>Can players want different sides of the same lynchpin?</summary>
+<p>
+Yes. That’s part of the strategy. A
+bonus-action attempt to prevent a flip happens before the initial flip resolves.
+</p>
+</details>
+
+<details>
+<summary>Who wins when time travel is uninvented?</summary>
+<p>
+Check the timeline against every character’s win conditions. Everyone
+whose conditions are satisfied wins, so more than one player can win.
+</p>
+</details>
+
+<details>
+<summary>Does this webpage enforce the game rules?</summary>
+<p>
+No. It displays the cards and lets you flip them, but does not track
+actions, resolve ripple effects, or check win conditions.
+</p>
+</details>
+</aside>
 <div id="notice" hidden></div>
 
 <script>
@@ -544,6 +740,35 @@ const prepare = () => fillCard(card, id);
 if ("requestIdleCallback" in window)
 {requestIdleCallback(prepare, { timeout: 1200 + index * 50 });}
 else {setTimeout(prepare, index * 40);}
+});
+
+  const rulesToggle = document.querySelector("#rules-toggle");
+const rulesPanel = document.querySelector("#rules-panel");
+const rulesClose = document.querySelector("#rules-close");
+
+function setRulesOpen(open) {
+rulesPanel.hidden = !open;
+rulesToggle.setAttribute("aria-expanded", String(open));
+
+if (open) {
+rulesClose.focus();
+} else {
+rulesToggle.focus();
+}
+}
+
+rulesToggle.addEventListener("click", () => {
+setRulesOpen(rulesPanel.hidden);
+});
+
+rulesClose.addEventListener("click", () => {
+setRulesOpen(false);
+});
+
+document.addEventListener("keydown", event => {
+if (event.key === "Escape" && !rulesPanel.hidden) {
+setRulesOpen(false);
+}
 });
 </script>
 </body>
