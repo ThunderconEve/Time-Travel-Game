@@ -49,19 +49,27 @@ repeating-linear-gradient(97deg, transparent 0 13px, #ffffff04 13px 14px, transp
 @media (max-width: 520px) { body { padding: 3vw; } #cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vw; } }
 @media (max-width: 350px) { #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .inner { transition: none; } }
-#rules-toggle {
-position: fixed;
-z-index: 20;
-top: 1rem;
-right: 1rem;
-padding: .7rem 1rem;
-border: 1px solid #d6d89a;
-border-radius: .5rem;
-background: #171813;
-color: #fff;
-font: bold 1rem Arial, sans-serif;
-cursor: pointer;
+.page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  max-width: 1100px;
+  margin: 1rem auto 0;
 }
+
+#rules-toggle,
+#characters-toggle {
+  position: static;
+  padding: .7rem 1rem;
+  border: 1px solid #d6d89a;
+  border-radius: .5rem;
+  background: #171813;
+  color: #fff;
+  font: bold 1rem Arial, sans-serif;
+  cursor: pointer;
+}
+
 
 #rules-panel {
 position: fixed;
@@ -136,19 +144,6 @@ cursor: pointer;
 #rules-panel details p {
 margin-bottom: 0;
 }
-  #characters-toggle {
-  position: fixed;
-  z-index: 20;
-  top: 4.5rem;
-  right: 1rem;
-  padding: .7rem 1rem;
-  border: 1px solid #d6d89a;
-  border-radius: .5rem;
-  background: #171813;
-  color: #fff;
-  font: bold 1rem Arial, sans-serif;
-  cursor: pointer;
-}
 
 #characters-panel {
   position: fixed;
@@ -211,14 +206,25 @@ margin-bottom: 0;
 <body>
 <main id="cards"></main>
   
-<button
-id="rules-toggle"
-type="button"
-aria-expanded="false"
-aria-controls="rules-panel"
->
-How to play & FAQs
-</button>
+<div class="page-controls">
+  <button
+    id="rules-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="rules-panel"
+  >
+    How to play & FAQs
+  </button>
+
+  <button
+    id="characters-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="characters-panel"
+  >
+    Characters & goals
+  </button>
+</div>
 
 <aside id="rules-panel" hidden aria-labelledby="rules-title">
 <div class="rules-panel__header">
@@ -320,14 +326,6 @@ actions, resolve ripple effects, or check win conditions.
 </p>
 </details>
 </aside>
-  <button
-  id="characters-toggle"
-  type="button"
-  aria-expanded="false"
-  aria-controls="characters-panel"
->
-  Characters & goals
-</button>
 
 <aside id="characters-panel" hidden aria-labelledby="characters-title">
   <div class="rules-panel__header">
